@@ -483,12 +483,19 @@ export class GoogleProvider implements Provider {
           artifacts.push({ id: artifactId, path: "/" + path, turn_id: id });
         }
       } catch (error) {
-        items.push({
-          id: `${id}-files-warning`,
-          type: "warning",
-          turn_id: id,
-          text: `Google outputs could not all be cached: ${error instanceof Error ? error.message : "Unknown file error"}. The final message remains available.`,
-        });
+        // A run stopped before it saved anything has no outputs folder yet.
+        if (
+          interaction.status !== "completed" &&
+          /not found/i.test(error instanceof Error ? error.message : "")
+        ) {
+          // Nothing to keep; not a problem worth reporting.
+        } else
+          items.push({
+            id: `${id}-files-warning`,
+            type: "warning",
+            turn_id: id,
+            text: `Google outputs could not all be cached: ${error instanceof Error ? error.message : "Unknown file error"}. The final message remains available.`,
+          });
       }
     }
     let status = interaction.status;

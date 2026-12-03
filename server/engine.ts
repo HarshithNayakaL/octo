@@ -543,12 +543,20 @@ export class Engine {
           } else {
             run.status =
               latest.status === "incomplete" ? "failed" : latest.status;
+            // Stopped by a limit before anything was saved: say so, rather
+            // than looking like the person cancelled it.
+            const limitStop =
+              latest.status === "cancelled" && run.stopReason
+                ? `Stopped because ${run.stopReason} (${run.maxMinutes} minutes) before the agent saved any findings. Continue the research, or start it again with more time.`
+                : undefined;
             run.error =
               latest.status === "cancelled"
-                ? undefined
+                ? limitStop
                 : latest.status === "failed"
                   ? (latest.error?.message ?? "The agent turn failed.")
                   : `Research stopped because ${reason}, and no report text was produced.`;
+            if (limitStop)
+              this.log(run, "Stopped at the limit", limitStop, "warning");
           }
           run.stopReason = undefined;
         }

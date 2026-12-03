@@ -609,3 +609,41 @@ it("leaves the token budget to Google, whose total includes cached tokens", asyn
     false,
   );
 });
+it("explains a run stopped at its limit before the agent saved anything", async () => {
+  const fetcher = vi.fn(async (url: unknown) => {
+    const u = String(url);
+    if (u.endsWith("/cancel"))
+      return json({ id: "int-1", status: "cancelled" });
+    if (u.includes("/files"))
+      return json(
+        { error: { message: "Path 'workspace/outputs' not found" } },
+        404,
+      );
+    return json({ status: "cancelled", environment_id: "env-1", steps: [] });
+  }) as unknown as typeof fetch;
+  const provider = new GoogleProvider(
+    "k",
+    "agent",
+    "model",
+    join(directory, "cache"),
+    { tools: [] },
+    fetcher,
+    undefined,
+    undefined,
+    [],
+  );
+  await store.save(
+    run({
+      maxMinutes: 1,
+      startedAt: new Date(Date.now() - 2 * 60_000).toISOString(),
+    }),
+  );
+  await new Engine(store, undefined, { google: provider }).process(
+    "google-run",
+  );
+  const saved = (await store.get("google-run"))!;
+  expect(saved.status).toBe("cancelled");
+  expect(saved.error).toContain("time limit");
+  expect(saved.error).toContain("Continue the research");
+  expect(saved.activities.some((a) => a.label === "warning")).toBe(false);
+});

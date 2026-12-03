@@ -1722,6 +1722,13 @@ function NewResearch({
               />
             </label>
           </div>
+          {mode === "live" && minutes < 5 && (
+            <p className="field-hint limit-warning" role="status">
+              The research agent usually needs at least 5 minutes to save its
+              first findings. With {minutes} minute{minutes === 1 ? "" : "s"},
+              it may stop before writing anything.
+            </p>
+          )}
           {kind === "monitor" && (
             <div className="schedule-options">
               <label className="field">

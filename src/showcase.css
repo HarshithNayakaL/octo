@@ -2239,3 +2239,11 @@ html body .runs-table .row-title {
     animation: none;
   }
 }
+.limit-warning {
+  margin: -6px 0 16px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #fff7e6;
+  color: #7a4b00;
+  font-size: 12px;
+}

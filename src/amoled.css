@@ -370,3 +370,7 @@
     0 0 0 2px #8ea6ff,
     0 0 0 6px rgba(142, 166, 255, 0.2);
 }
+:root[data-theme="dark"] .limit-warning {
+  background: #2a2010;
+  color: #f2d49a;
+}

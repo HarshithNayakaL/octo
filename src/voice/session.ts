@@ -6,6 +6,7 @@ import {
   type VoiceCommand,
 } from "../../shared/voice-commands";
 import { api } from "../api";
+import { readScreen } from "./screen";
 import {
   ChunkPlayer,
   base64ToBytes,
@@ -50,7 +51,18 @@ interface LiveToken {
   model: string;
   websocketUrl: string;
   setup: Record<string, unknown>;
+  /** Which Live model in the chain this is, and how many there are. */
+  attempt?: number;
+  models?: number;
 }
+/** The request context plus what is on screen, so the assistant can act on it. */
+const withScreen = (context: VoiceContext) => {
+  try {
+    return { ...context, screen: readScreen() };
+  } catch {
+    return context;
+  }
+};
 
 const id = () => Math.random().toString(36).slice(2);
 /** Ends a Live session after this long without speech either way, to save free-tier minutes. */
@@ -142,10 +154,30 @@ export class LiveSession extends Session {
   /** Rejects when Live fails before it is usable, so the caller can fall back. */
   async start() {
     this.set("connecting", "Starting Gemini Live…");
+    // Try each Live model in turn (Gemini 4 Live, then the 3.8 Live models)
+    // when one is busy or refuses the session before it is ready.
+    for (let attempt = 0; ; attempt++) {
+      try {
+        await this.connect(attempt);
+        break;
+      } catch (err) {
+        const more = this.lastToken?.models ?? 1;
+        if (this.ready || attempt + 1 >= more) throw err;
+        this.ws?.close();
+        this.events.notice(
+          `${this.lastToken?.model ?? "Gemini Live"} is unavailable; trying the next Live model.`,
+        );
+      }
+    }
+    this.startWatchdogs();
+  }
+  private lastToken?: LiveToken;
+  private async connect(attempt: number) {
     const token = await api<LiveToken>("/voice/token", {
       method: "POST",
-      body: JSON.stringify(this.context()),
+      body: JSON.stringify({ ...withScreen(this.context()), attempt }),
     });
+    this.lastToken = token;
     await this.player.resume();
     await new Promise<void>((resolve, reject) => {
       const ws = new WebSocket(
@@ -191,6 +223,8 @@ export class LiveSession extends Session {
         this.handle(message);
       };
     });
+  }
+  private startWatchdogs() {
     this.watchdog = window.setInterval(() => {
       if (Date.now() - this.lastActivity > IDLE_MS) {
         this.events.notice(
@@ -292,8 +326,32 @@ export class LiveSession extends Session {
   }
   /** Run the assistant's tool calls in the browser and send the results back. */
   private async answerTools(calls: any[]) {
-    const responses = await Promise.all(
-      calls.map(async (call: any) => {
+    // One at a time, in order: "type, then click Continue" must not race.
+    const responses: unknown[] = [];
+    for (const call of calls) responses.push(await this.answerTool(call));
+    // Models that call tools asynchronously take the answer whenever it lands.
+    this.ws?.send(
+      JSON.stringify({ toolResponse: { functionResponses: responses } }),
+    );
+  }
+  private async answerTool(call: any) {
+    {
+      {
+        if (call.name === "read_screen") {
+          try {
+            return {
+              id: call.id,
+              name: call.name,
+              response: { result: readScreen() },
+            };
+          } catch (err) {
+            return {
+              id: call.id,
+              name: call.name,
+              response: { error: (err as Error).message },
+            };
+          }
+        }
         if (call.name === "get_app_status") {
           try {
             const res = await fetch("/api/voice/status", {
@@ -401,11 +459,8 @@ export class LiveSession extends Session {
           name: call.name,
           response: { error: "Unknown tool." },
         };
-      }),
-    );
-    this.ws?.send(
-      JSON.stringify({ toolResponse: { functionResponses: responses } }),
-    );
+      }
+    }
   }
   async sendText(text: string) {
     if (this.ws?.readyState !== WebSocket.OPEN) return;
@@ -548,7 +603,7 @@ export class TurnSession extends Session {
         method: "POST",
         body: JSON.stringify({
           ...input,
-          ...this.context(),
+          ...withScreen(this.context()),
           history: this.history.slice(-8),
         }),
       });

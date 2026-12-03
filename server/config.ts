@@ -82,6 +82,11 @@ export function providersFromEnv(
         env.GEMINI_API_KEY,
         {
           live: env.GEMINI_LIVE_MODEL ?? defaultVoiceModels.live,
+          liveFallbacks: env.GEMINI_LIVE_FALLBACK_MODELS
+            ? env.GEMINI_LIVE_FALLBACK_MODELS.split(",")
+                .map((m) => m.trim())
+                .filter(Boolean)
+            : defaultVoiceModels.liveFallbacks,
           turn: env.GEMINI_VOICE_MODEL ?? defaultVoiceModels.turn,
           tts: env.GEMINI_TTS_MODEL ?? defaultVoiceModels.tts,
           voice: env.GEMINI_VOICE ?? defaultVoiceModels.voice,

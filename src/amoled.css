@@ -365,3 +365,8 @@
 :root[data-theme="dark"] .modal textarea::placeholder {
   color: #6f7585;
 }
+:root[data-theme="dark"] .voice-touch {
+  box-shadow:
+    0 0 0 2px #8ea6ff,
+    0 0 0 6px rgba(142, 166, 255, 0.2);
+}

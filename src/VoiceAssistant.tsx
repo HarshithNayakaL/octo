@@ -9,7 +9,8 @@ import {
   X,
 } from "lucide-react";
 import type { Configuration, VoiceAction } from "../shared/types";
-import type { VoiceCommand } from "../shared/voice-commands";
+import { screenCommands, type VoiceCommand } from "../shared/voice-commands";
+import { act } from "./voice/screen";
 import { workflowLabels } from "../shared/types";
 import UsageLimits, { VoiceAllowance, useLimits } from "./UsageLimits";
 import {
@@ -90,6 +91,24 @@ export default function VoiceAssistant({
       onPrepareResearch(a);
     },
     command: async (c: VoiceCommand) => {
+      // Clicks, typing and choices act on the interface directly.
+      if ((screenCommands as readonly string[]).includes(c.name))
+        return act({
+          action:
+            c.name === "click"
+              ? "click"
+              : c.name === "type_text"
+                ? "type"
+                : c.name === "choose_option"
+                  ? "choose"
+                  : c.name === "scroll"
+                    ? "scroll"
+                    : "key",
+          target: c.target,
+          text: c.text,
+          submit: c.submit,
+          confirmed: c.confirmed,
+        });
       setLimitsKey((k) => k + 1);
       if (c.name !== "submit_research_form") setAction(undefined);
       return commandRef.current(c);

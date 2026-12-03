@@ -105,12 +105,12 @@ describe("voice assistant", () => {
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
       token: "auth_tokens/abc123",
-      model: "gemini-3.8-live",
+      model: "gemini-4-live",
       voice: "Kore",
     });
     expect(res.body.websocketUrl).toContain("BidiGenerateContentConstrained");
     expect(res.body.setup).toMatchObject({
-      model: "models/gemini-3.8-live",
+      model: "models/gemini-4-live",
       generationConfig: { responseModalities: ["AUDIO"] },
     });
     const sent = calls[0].body;
@@ -128,13 +128,15 @@ describe("voice assistant", () => {
     const prompt = config.systemInstruction.parts[0].text;
     expect(prompt).toContain("Pix vs UPI");
     expect(prompt).toContain("160 million");
-    expect(prompt).toContain("Never claim something happened unless a tool result says it did");
+    expect(prompt).toContain(
+      "Never claim something happened unless a tool result says it did",
+    );
     expect(
       config.tools[0].functionDeclarations.map((f: any) => f.name),
     ).toContain("get_app_status");
     expect(prompt).toContain("App status right now");
     // The key itself never goes to the browser.
-    expect(JSON.stringify(res.body)).not.toContain('key"');
+    expect(JSON.stringify(res.body)).not.toMatch(/"(api_?key|key)":/i);
   });
   it("answers a recorded question in one call and speaks it with Gemini TTS", async () => {
     const { fetcher, calls } = google();
@@ -289,7 +291,7 @@ describe("voice assistant", () => {
     });
     expect((await request(app).get("/api/config")).body.voice).toMatchObject({
       available: true,
-      live: "gemini-3.8-live",
+      live: "gemini-4-live",
       turn: "gemini-3.5-flash-lite",
       tts: "gemini-3.8-flash-lite-tts",
     });

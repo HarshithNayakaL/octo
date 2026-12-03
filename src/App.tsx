@@ -595,6 +595,9 @@ export default function App() {
         theme.setChoice(c.theme ?? "system");
         return `Switched to ${c.theme === "system" ? "the system theme" : `${c.theme ?? "system"} mode`}.`;
       }
+      default:
+        // Screen actions (click, type, choose, scroll, key) run in the voice layer.
+        throw new Error(`"${c.name}" is not an app action.`);
     }
   }
   const commandRef = useRef(runCommand);

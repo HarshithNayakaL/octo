@@ -222,3 +222,59 @@ test("quick questions get a web answer with sources, not a research run", async 
   const after = await page.request.get("/api/runs").then((r) => r.json());
   expect(after.length).toBe(before.length);
 });
+test("the voice assistant operates the interface: opens the form, fills it and starts research", async ({
+  page,
+}) => {
+  const title = "Screen driven " + Date.now();
+  const steps = [
+    { name: "click", target: "New research" },
+    { name: "type_text", target: "Research title", text: title },
+    {
+      name: "type_text",
+      target: "Research brief",
+      text: "How fast is Pix growing among small merchants in Brazil?",
+    },
+    { name: "choose_option", target: "Run mode", text: "Demo" },
+    { name: "click", target: "Quick scan" },
+    { name: "click", target: "Ask me questions before researching" },
+    { name: "click", target: "Start demo" },
+  ];
+  const screens: string[] = [];
+  await page.route("**/api/voice/turn", async (route) => {
+    screens.push(String(route.request().postDataJSON()?.screen ?? ""));
+    const command = steps.shift();
+    await route.fulfill({
+      json: { transcript: "next", reply: "Done.", command, model: "test" },
+    });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Talk to Octo" }).click();
+  const box = page.getByLabel("Type to Octo");
+  const expected = [
+    /Clicked "New research/,
+    /Typed into "Research title"/,
+    /Typed into "Research brief"/,
+    /Chose "Demo/,
+    /Clicked "Quick scan/,
+    /Clicked "Ask me questions/,
+    /Clicked "Start demo"/,
+  ];
+  for (const [i, text] of expected.entries()) {
+    await box.fill(`step ${i + 1}`);
+    await box.press("Enter");
+    await expect(page.locator(".voice-notice")).toHaveText(text, {
+      timeout: 10000,
+    });
+  }
+  // Every request told the assistant what was on screen, with numbered controls.
+  expect(screens[0]).toContain("Controls");
+  expect(screens[1]).toMatch(/field "Research title"/);
+  await page.getByRole("button", { name: "Close voice assistant" }).click();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(page.getByText(/Quick scan · \d+ minute limit/)).toBeVisible();
+  await expect(page.getByText("Report ready", { exact: false })).toBeVisible({
+    timeout: 30000,
+  });
+});

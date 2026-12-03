@@ -189,7 +189,7 @@ describe("Gemini usage and limits", () => {
         agent: "antigravity-preview-09-2026",
         model: "gemini-3.8-flash",
       },
-      rateLimits: { "gemini-3.8-live": { rpm: 3, rpd: 50 } },
+      rateLimits: { "gemini-4-live": { rpm: 3, rpd: 50 } },
       background: (w) => void w.catch(() => undefined),
     });
     await request(app).post("/api/voice/token").send({});
@@ -198,9 +198,7 @@ describe("Gemini usage and limits", () => {
     expect(res.status).toBe(200);
     expect(res.body.aiStudioUrl).toBe("https://aistudio.google.com/rate-limit");
     expect(res.body.day).toBe(pacificDay());
-    const live = res.body.models.find(
-      (m: any) => m.model === "gemini-3.8-live",
-    );
+    const live = res.body.models.find((m: any) => m.model === "gemini-4-live");
     expect(live).toMatchObject({
       group: "voice",
       sessions: true,

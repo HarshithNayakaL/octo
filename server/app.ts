@@ -943,10 +943,11 @@ export function createApp(options: AppOptions) {
     caller: string,
     req?: express.Request,
   ) => {
-    const { runId, page } = z
+    const { runId, page, screen } = z
       .object({
         runId: z.string().max(100).optional(),
         page: z.string().max(40).optional(),
+        screen: z.string().max(16_000).optional().catch(undefined),
       })
       .passthrough()
       .parse(body ?? {});
@@ -955,6 +956,7 @@ export function createApp(options: AppOptions) {
     return {
       run,
       page,
+      screen,
       status,
       search: req ? (q: string) => quickSearch(q, req) : undefined,
     };
@@ -988,7 +990,12 @@ export function createApp(options: AppOptions) {
       voiceUnavailable(res);
       return;
     }
-    const wait = await liveLimit.take(req.ip ?? "local");
+    // A retry on the next Live model is the same session start, not a new one.
+    const attempt = Math.min(
+      5,
+      Math.max(0, Math.trunc(Number(req.body?.attempt) || 0)),
+    );
+    const wait = attempt ? 0 : await liveLimit.take(req.ip ?? "local");
     if (wait) {
       res.setHeader("Retry-After", String(Math.ceil(wait / 1000)));
       res.status(429).json({
@@ -1000,6 +1007,7 @@ export function createApp(options: AppOptions) {
     try {
       const token = await options.voice.liveToken(
         await voiceContext(req.body, req.ip ?? "local"),
+        attempt,
       );
       await options.usage
         ?.count(`${token.model}#session`)
@@ -1007,7 +1015,8 @@ export function createApp(options: AppOptions) {
       res.json(token);
     } catch (err) {
       // A failed start does not use up one of the visitor's sessions.
-      await liveLimit.refund(req.ip ?? "local").catch(() => undefined);
+      if (!attempt)
+        await liveLimit.refund(req.ip ?? "local").catch(() => undefined);
       voiceFailed(res, err, "Gemini Live could not start");
     }
   });
@@ -1124,6 +1133,14 @@ export function createApp(options: AppOptions) {
         group: "voice",
         sessions: true,
       },
+      ...(voice?.liveFallbacks ?? [])
+        .filter((m) => m !== voice?.live)
+        .map((m) => ({
+          model: m,
+          purpose: "Voice: live conversation (fallback)",
+          group: "voice",
+          sessions: true,
+        })),
       voice && {
         model: voice.turn,
         purpose: "Voice: push-to-talk answers",

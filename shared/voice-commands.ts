@@ -25,6 +25,20 @@ export const commandNames = [
   "schedule_checks",
   "save_note",
   "set_theme",
+  // Direct control of the interface (see src/voice/screen.ts).
+  "click",
+  "type_text",
+  "choose_option",
+  "scroll",
+  "press_key",
+] as const;
+/** Actions carried out on the interface itself rather than through the API. */
+export const screenCommands = [
+  "click",
+  "type_text",
+  "choose_option",
+  "scroll",
+  "press_key",
 ] as const;
 export type CommandName = (typeof commandNames)[number];
 
@@ -79,6 +93,12 @@ export interface VoiceCommand {
   message?: string;
   page?: (typeof commandPages)[number];
   format?: (typeof commandFormats)[number];
+  /** A control's number from read_screen, or its label. */
+  target?: string;
+  /** Text to type, the option to choose, the key to press or a scroll direction. */
+  text?: string;
+  submit?: boolean;
+  confirmed?: boolean;
 }
 
 const workflows: Workflow[] = ["general", "market", "sales", "monitor"];
@@ -142,6 +162,13 @@ export function parseCommand(
     page: oneOf(lower(args.page), commandPages),
     format: oneOf(lower(args.format), commandFormats),
     theme: oneOf(lower(args.theme), commandThemes),
+    target:
+      typeof args.target === "number"
+        ? String(args.target)
+        : text(args.target, 200),
+    text: typeof args.text === "string" ? args.text.slice(0, 4000) : undefined,
+    submit: bool(args.submit),
+    confirmed: bool(args.confirmed),
   };
 }
 
@@ -200,6 +227,14 @@ const research = {
     description:
       "true if they want what real people say on Reddit and Hacker News included.",
   },
+};
+
+/** Live only: what is on screen now, with a number for every control. */
+export const readScreenTool = {
+  name: "read_screen",
+  description:
+    "See what is on Octo's screen right now: the page, any open dialog, headings, messages, and every button, tab, field, dropdown and option with a number and its state. Call it before acting on the interface and again after anything that changes the page.",
+  parameters: { type: "object", properties: {} },
 };
 
 /** Gemini function declarations for the commands. */
@@ -347,6 +382,69 @@ export const commandTools = [
       type: "object",
       properties: { note: { type: "string" } },
       required: ["note"],
+    },
+  },
+  {
+    name: "click",
+    description:
+      "Click a control on screen: a button, tab, link, checkbox, radio or toggle. target is its number from read_screen (preferred) or its label. Deleting or removing needs confirmed=true after the person agrees.",
+    parameters: {
+      type: "object",
+      properties: {
+        target: { type: "string" },
+        confirmed: { type: "boolean" },
+      },
+      required: ["target"],
+    },
+  },
+  {
+    name: "type_text",
+    description:
+      "Type into a text field on screen, replacing what is there. target is its number from read_screen or its label; submit=true presses Enter afterwards.",
+    parameters: {
+      type: "object",
+      properties: {
+        target: { type: "string" },
+        text: { type: "string" },
+        submit: { type: "boolean" },
+      },
+      required: ["target", "text"],
+    },
+  },
+  {
+    name: "choose_option",
+    description:
+      "Open a dropdown on screen and choose one of its options. target is the dropdown's number from read_screen or its label; text is the option.",
+    parameters: {
+      type: "object",
+      properties: {
+        target: { type: "string" },
+        text: { type: "string" },
+      },
+      required: ["target", "text"],
+    },
+  },
+  {
+    name: "scroll",
+    description:
+      "Scroll the page or open dialog: text is down or up; or give target to bring that control into view.",
+    parameters: {
+      type: "object",
+      properties: {
+        target: { type: "string" },
+        text: { type: "string", enum: ["down", "up"] },
+      },
+    },
+  },
+  {
+    name: "press_key",
+    description: "Press a key, for example Escape to close a dialog or Enter.",
+    parameters: {
+      type: "object",
+      properties: {
+        text: { type: "string", enum: ["Escape", "Enter", "Tab"] },
+      },
+      required: ["text"],
     },
   },
   {

@@ -2206,3 +2206,36 @@ html body .runs-table .row-title {
     overflow: visible;
   }
 }
+
+/* The voice assistant shows which control it is acting on. */
+.voice-touch {
+  position: fixed;
+  z-index: 200;
+  pointer-events: none;
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 2px #002fa7,
+    0 0 0 6px rgba(0, 47, 167, 0.18);
+  animation: voice-touch 1.2s ease-out forwards;
+}
+@keyframes voice-touch {
+  0% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-touch {
+    animation: none;
+  }
+}

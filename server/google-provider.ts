@@ -509,6 +509,30 @@ export class GoogleProvider implements Provider {
       .join("; ");
     // Budget or preview limits end the turn early; the engine keeps the partial report.
     if (status === "budget_exceeded") status = "incomplete";
+    // When Google ends a turn any way but "completed", record what it said:
+    // the status, any reason or detail fields, usage and which fields came
+    // back. Without this a stopped run gives no clue why it stopped.
+    if (
+      ["cancelled", "failed", "incomplete", "budget_exceeded"].includes(
+        interaction.status,
+      )
+    ) {
+      const reasons = Object.entries(interaction)
+        .filter(
+          ([k, v]) =>
+            /reason|detail|message|cause|termination/i.test(k) && v != null,
+        )
+        .map(([k, v]) => `${k}=${JSON.stringify(v).slice(0, 300)}`);
+      items.push({
+        id: `${id}-ended`,
+        type: "warning",
+        turn_id: id,
+        text: `Google ended this turn as "${interaction.status}"${error ? `: ${error}` : ""}.${reasons.length ? ` ${reasons.join("; ")}.` : ""}${interaction.usage ? ` Usage ${JSON.stringify(interaction.usage).slice(0, 300)}.` : ""} Fields: ${Object.keys(interaction).join(", ")}. Steps recorded: ${steps.length}.`.slice(
+          0,
+          1500,
+        ),
+      });
+    }
     return {
       session: {
         status: ["failed", "completed", "incomplete", "cancelled"].includes(

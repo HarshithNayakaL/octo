@@ -645,5 +645,13 @@ it("explains a run stopped at its limit before the agent saved anything", async 
   expect(saved.status).toBe("cancelled");
   expect(saved.error).toContain("time limit");
   expect(saved.error).toContain("Continue the research");
-  expect(saved.activities.some((a) => a.label === "warning")).toBe(false);
+  expect(
+    saved.activities.some((a) => /could not all be cached/.test(a.text ?? "")),
+  ).toBe(false);
+  // How Google ended the turn is on record.
+  expect(
+    saved.activities.some((a) =>
+      /Google ended this turn as "cancelled"/.test(a.text ?? ""),
+    ),
+  ).toBe(true);
 });

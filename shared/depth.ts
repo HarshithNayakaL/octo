@@ -24,10 +24,13 @@ const limits: Record<
   ProviderId,
   Record<Depth, { minutes: number; tokens: number }>
 > = {
+  // Measured: the Antigravity agent uses about 25-30k fresh tokens a minute,
+  // and Google stops the run when its budget runs out. Budgets give each
+  // depth room for its full time.
   google: {
-    quick: { minutes: 5, tokens: 100_000 },
-    standard: { minutes: 20, tokens: 500_000 },
-    deep: { minutes: 60, tokens: 1_000_000 },
+    quick: { minutes: 5, tokens: 400_000 },
+    standard: { minutes: 20, tokens: 1_000_000 },
+    deep: { minutes: 60, tokens: 2_000_000 },
   },
   openai: {
     quick: { minutes: 5, tokens: 50_000 },
@@ -50,8 +53,8 @@ export const depthScope: Record<Depth, string> = {
 
 /** Tokens that fit a custom time limit: roughly what a run uses per minute. */
 export function tokensForMinutes(provider: ProviderId, minutes: number) {
-  const perMinute = provider === "google" ? 20_000 : 10_000;
-  const floor = provider === "google" ? 50_000 : 20_000;
+  const perMinute = provider === "google" ? 80_000 : 10_000;
+  const floor = provider === "google" ? 200_000 : 20_000;
   return Math.min(
     2_000_000,
     Math.max(floor, Math.round((minutes * perMinute) / 10_000) * 10_000),

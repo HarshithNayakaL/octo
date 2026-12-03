@@ -29,20 +29,26 @@ afterEach(async () => {
 describe("research depth", () => {
   it("grows time and tokens with depth, within the form's options", () => {
     const minutes = [5, 10, 20, 30, 60, 90, 120, 180];
-    const tokens = [
-      20_000, 50_000, 100_000, 200_000, 500_000, 1_000_000, 2_000_000,
-    ];
+
     for (const provider of ["google", "openai"] as const) {
       const l = depths.map((d) => depthLimits(provider, d));
       for (const x of l) {
         expect(minutes).toContain(x.minutes);
-        expect(tokens).toContain(x.tokens);
+        // The form takes any whole number of thousands, 10k to 2M.
+        expect(x.tokens % 1000).toBe(0);
+        expect(x.tokens).toBeGreaterThanOrEqual(10_000);
+        expect(x.tokens).toBeLessThanOrEqual(2_000_000);
       }
       expect(l[0].minutes).toBeLessThan(l[1].minutes);
       expect(l[1].minutes).toBeLessThan(l[2].minutes);
       expect(l[0].tokens).toBeLessThan(l[2].tokens);
     }
     expect(depthLimits("google", "quick").minutes).toBe(5);
+    // The research agent uses about 25-30k tokens a minute: a quick scan's
+    // budget must last its full five minutes.
+    expect(depthLimits("google", "quick").tokens).toBeGreaterThanOrEqual(
+      5 * 60_000,
+    );
   });
 
   it("stores the depth on the run and puts its scope in the agent's instructions", async () => {

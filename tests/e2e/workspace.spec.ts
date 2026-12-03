@@ -20,7 +20,7 @@ test("market research, notes, sources, and download work end to end in demo mode
   ).toBeVisible();
   await page.getByRole("radio", { name: /Quick scan/ }).click();
   await expect(page.getByLabel("Time limit (minutes)")).toHaveValue("5");
-  await expect(page.getByLabel("Token limit (thousands)")).toHaveValue("100");
+  await expect(page.getByLabel("Token limit (thousands)")).toHaveValue("400");
   // Custom limits: any whole number of minutes and tokens.
   await page.getByLabel("Time limit (minutes)").fill("3");
   await page.getByLabel("Token limit (thousands)").fill("60");

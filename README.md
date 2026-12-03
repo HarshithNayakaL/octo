@@ -131,11 +131,11 @@ Every research run asks **how in-depth** it should go, in the form and through t
 
 | Depth | Scope | Google | OpenAI |
 | --- | --- | --- | --- |
-| Quick scan | A direct answer from 3-6 strong sources, one pass, about 300-600 words | 5 min · 100k tokens | 5 min · 50k tokens |
-| Standard | One focused pass per research area, about 800-1,500 words | 20 min · 500k tokens | 10 min · 100k tokens |
-| Deep dive | Every area, key figures cross-checked | 1 hour · 1M tokens | 30 min · 200k tokens |
+| Quick scan | A direct answer from 3-6 strong sources, one pass, about 300-600 words | 5 min · 400k tokens | 5 min · 50k tokens |
+| Standard | One focused pass per research area, about 800-1,500 words | 20 min · 1M tokens | 10 min · 100k tokens |
+| Deep dive | Every area, key figures cross-checked | 1 hour · 2M tokens | 30 min · 200k tokens |
 
-The form won't continue until a depth is chosen; the time and token limits stay adjustable after that.
+The form won't continue until a depth is chosen; the time and token limits stay adjustable after that. Google's research agent uses roughly 25-30k tokens a minute and Google stops a run when its budget runs out, so Google budgets leave room for the whole time limit (about 80k tokens a minute for a custom time). Limits under 5 minutes get a warning: the agent usually needs that long to save its first findings.
 
 ### Voice assistant
 

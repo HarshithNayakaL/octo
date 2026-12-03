@@ -221,23 +221,23 @@ describe("quick web answers", () => {
 
 describe("custom limits", () => {
   it("fits tokens to a custom time, and an explicit budget always wins", () => {
-    expect(tokensForMinutes("google", 3)).toBe(60_000);
-    expect(tokensForMinutes("google", 1)).toBe(50_000);
+    expect(tokensForMinutes("google", 3)).toBe(240_000);
+    expect(tokensForMinutes("google", 1)).toBe(200_000);
     expect(tokensForMinutes("openai", 3)).toBe(30_000);
     expect(researchLimits("google", { minutes: 3 })).toEqual({
       minutes: 3,
-      tokens: 60_000,
+      tokens: 240_000,
     });
     expect(researchLimits("google", { depth: "quick" })).toEqual({
       minutes: 5,
-      tokens: 100_000,
+      tokens: 400_000,
     });
     expect(
       researchLimits("google", { depth: "deep", minutes: 10, tokens: 75_000 }),
     ).toEqual({ minutes: 10, tokens: 75_000 });
     // A short time on a deep run does not keep a 1M token budget.
     expect(researchLimits("google", { depth: "deep", minutes: 3 }).tokens).toBe(
-      120_000,
+      480_000,
     );
   });
 

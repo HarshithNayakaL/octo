@@ -516,7 +516,10 @@ export class Engine {
             latest.status === "incomplete"
               ? "the provider's token budget or limit was reached"
               : latest.status === "cancelled"
-                ? (run.stopReason ?? "you stopped it")
+                ? (run.stopReason ??
+                  (run.provider === "google" && !run.cancelRequested
+                    ? "Google stopped it, most likely at its token budget"
+                    : "you stopped it"))
                 : (latest.error?.message ?? "the agent turn failed");
           if (partial.trim()) {
             archiveReport(run, partial);
@@ -544,11 +547,16 @@ export class Engine {
             run.status =
               latest.status === "incomplete" ? "failed" : latest.status;
             // Stopped by a limit before anything was saved: say so, rather
-            // than looking like the person cancelled it.
+            // than looking like the person cancelled it. Google ends a run
+            // that used up its token budget as "cancelled" with no reason.
             const limitStop =
-              latest.status === "cancelled" && run.stopReason
-                ? `Stopped because ${run.stopReason} (${run.maxMinutes} minutes) before the agent saved any findings. Continue the research, or start it again with more time.`
-                : undefined;
+              latest.status !== "cancelled"
+                ? undefined
+                : run.stopReason
+                  ? `Stopped because ${run.stopReason} (${run.maxMinutes} minutes) before the agent saved any findings. Continue the research, or start it again with more time.`
+                  : run.provider === "google" && !run.cancelRequested
+                    ? `Google stopped the research on its side before the agent saved any findings, most likely because its ${run.maxTokens.toLocaleString("en-US")}-token budget ran out. Start it again with a larger budget or a deeper setting.`
+                    : undefined;
             run.error =
               latest.status === "cancelled"
                 ? limitStop

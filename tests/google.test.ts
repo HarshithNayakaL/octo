@@ -655,3 +655,46 @@ it("explains a run stopped at its limit before the agent saved anything", async 
     ),
   ).toBe(true);
 });
+it("falls back to the :cancel form only when /cancel does not exist", async () => {
+  const urls: string[] = [];
+  const fetcher = vi.fn(async (url: unknown) => {
+    const u = String(url);
+    urls.push(u);
+    if (u.endsWith("/cancel"))
+      return json({ error: { message: "Method not found." } }, 404);
+    return json({ id: "int-9", status: "cancelled" });
+  }) as unknown as typeof fetch;
+  const provider = new GoogleProvider(
+    "k",
+    "agent",
+    "model",
+    join(directory, "cache"),
+    { tools: [] },
+    fetcher,
+    undefined,
+    undefined,
+    [],
+  );
+  await provider.cancel("int-9");
+  expect(urls.map((u) => u.split("/v1beta")[1])).toEqual([
+    "/interactions/int-9/cancel",
+    "/interactions/int-9:cancel",
+  ]);
+  // An interaction that already finished is not an error.
+  const done = vi.fn(async () =>
+    json({ error: { message: "Interaction is not running." } }, 400),
+  ) as unknown as typeof fetch;
+  await expect(
+    new GoogleProvider(
+      "k",
+      "a",
+      "m",
+      join(directory, "c2"),
+      { tools: [] },
+      done,
+      undefined,
+      undefined,
+      [],
+    ).cancel("x"),
+  ).resolves.toBeUndefined();
+});

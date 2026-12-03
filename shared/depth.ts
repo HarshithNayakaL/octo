@@ -24,9 +24,9 @@ const limits: Record<
   ProviderId,
   Record<Depth, { minutes: number; tokens: number }>
 > = {
-  // Measured: the Antigravity agent uses about 25-30k fresh tokens a minute,
-  // and Google stops the run when its budget runs out. Budgets give each
-  // depth room for its full time.
+  // Completed quick runs have used several hundred thousand tokens in total,
+  // and Google ends a run once its budget is spent, so each depth's budget
+  // leaves room for its full time.
   google: {
     quick: { minutes: 5, tokens: 400_000 },
     standard: { minutes: 20, tokens: 1_000_000 },

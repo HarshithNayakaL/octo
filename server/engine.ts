@@ -518,7 +518,7 @@ export class Engine {
               : latest.status === "cancelled"
                 ? (run.stopReason ??
                   (run.provider === "google" && !run.cancelRequested
-                    ? "Google stopped it, most likely at its token budget"
+                    ? "Google ended it on its side without a reason"
                     : "you stopped it"))
                 : (latest.error?.message ?? "the agent turn failed");
           if (partial.trim()) {
@@ -555,7 +555,7 @@ export class Engine {
                 : run.stopReason
                   ? `Stopped because ${run.stopReason} (${run.maxMinutes} minutes) before the agent saved any findings. Continue the research, or start it again with more time.`
                   : run.provider === "google" && !run.cancelRequested
-                    ? `Google stopped the research on its side before the agent saved any findings, most likely because its ${run.maxTokens.toLocaleString("en-US")}-token budget ran out. Start it again with a larger budget or a deeper setting.`
+                    ? "Google ended the research on its side before the agent saved any findings, and gave no reason. Start it again; if it keeps happening, check the run in Google AI Studio."
                     : undefined;
             run.error =
               latest.status === "cancelled"

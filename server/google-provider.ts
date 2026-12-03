@@ -367,18 +367,30 @@ export class GoogleProvider implements Provider {
    * snapshot reports how it ended.
    */
   async cancel(id: string) {
+    const path = "/interactions/" + encodeURIComponent(id);
+    // Google's API reference documents /{id}/cancel and its Antigravity guide
+    // shows /{id}:cancel. Use the first; fall back only when the method itself
+    // is missing, so a wrong endpoint is never mistaken for a finished run.
+    const finished = (err: unknown) =>
+      err instanceof ProviderError &&
+      [400, 409, 412].includes(err.status) &&
+      !/method not found/i.test(err.message);
+    const missing = (err: unknown) =>
+      err instanceof ProviderError &&
+      (err.status === 404 ||
+        err.status === 405 ||
+        /method not found/i.test(err.message));
     try {
-      await this.call(
-        "/interactions/" + encodeURIComponent(id) + "/cancel",
-        {},
-      );
+      await this.call(path + "/cancel", {});
     } catch (err) {
-      if (
-        err instanceof ProviderError &&
-        [400, 404, 409, 412].includes(err.status)
-      )
-        return;
-      throw err;
+      if (finished(err)) return;
+      if (!missing(err)) throw err;
+      try {
+        await this.call(path + ":cancel", {});
+      } catch (second) {
+        if (finished(second)) return;
+        throw second;
+      }
     }
   }
   private fileUrl(environment: string, path: string) {

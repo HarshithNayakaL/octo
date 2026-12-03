@@ -97,7 +97,7 @@ describe("quick answers from the agents", () => {
     await expect(google.quickAnswer("Slow question?", 10)).rejects.toThrow(
       "took too long",
     );
-    expect(calls.some((u) => u.endsWith(":cancel"))).toBe(true);
+    expect(calls.some((u) => u.endsWith("/cancel"))).toBe(true);
   });
 
   it("uses OpenAI web search with url citations", async () => {

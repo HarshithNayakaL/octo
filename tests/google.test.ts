@@ -502,3 +502,110 @@ it("restarts on a lighter model when the research fails for high demand before w
     else process.env.GEMINI_FALLBACK_MODELS = previous;
   }
 });
+it("stops at the time limit through /cancel, and keeps the agent's draft report", async () => {
+  const urls: string[] = [];
+  const fetcher = vi.fn(async (url: unknown) => {
+    const u = String(url);
+    urls.push(u);
+    if (u.endsWith("/cancel"))
+      return json({ id: "int-1", status: "cancelled" });
+    if (u.includes("/files") && u.includes("alt=media"))
+      return new Response(
+        "# Draft\n\nFindings so far, [source](https://example.gov/a).",
+      );
+    if (u.includes("/files"))
+      return json({
+        files: [
+          {
+            type: "FILE",
+            path: "workspace/outputs/report.md",
+            size_bytes: "60",
+          },
+        ],
+      });
+    // No final message: the agent was stopped mid-research.
+    return json({ status: "cancelled", environment_id: "env-1", steps: [] });
+  }) as unknown as typeof fetch;
+  const provider = new GoogleProvider(
+    "k",
+    "agent",
+    "model",
+    join(directory, "cache"),
+    { tools: [] },
+    fetcher,
+    undefined,
+    undefined,
+    [],
+  );
+  await store.save(
+    run({
+      maxMinutes: 3,
+      startedAt: new Date(Date.now() - 4 * 60_000).toISOString(),
+    }),
+  );
+  await new Engine(store, undefined, { google: provider }).process(
+    "google-run",
+  );
+  const saved = (await store.get("google-run"))!;
+  expect(urls.some((u) => u.endsWith("/interactions/int-1/cancel"))).toBe(true);
+  expect(urls.some((u) => u.includes(":cancel"))).toBe(false);
+  expect(saved.status).toBe("partial");
+  expect(saved.error).toBeUndefined();
+  expect(saved.report).toContain("Findings so far");
+  expect(saved.reportParts![0].reason).toContain("time limit");
+});
+it("never fails a run because a stop request was refused", async () => {
+  let cancels = 0;
+  const fetcher = vi.fn(async (url: unknown) => {
+    const u = String(url);
+    if (u.endsWith("/cancel")) {
+      cancels++;
+      return json({ error: { message: "Method not found." } }, 404);
+    }
+    return json({ status: "in_progress", steps: [] });
+  }) as unknown as typeof fetch;
+  const provider = new GoogleProvider(
+    "k",
+    "agent",
+    "model",
+    join(directory, "cache"),
+    { tools: [] },
+    fetcher,
+    undefined,
+    undefined,
+    [],
+  );
+  await store.save(
+    run({
+      startedAt: new Date(Date.now() - 60 * 60_000).toISOString(),
+      maxMinutes: 5,
+    }),
+  );
+  const engine = new Engine(store, undefined, { google: provider });
+  await engine.process("google-run");
+  await engine.process("google-run");
+  const saved = (await store.get("google-run"))!;
+  expect(saved.status).not.toBe("failed");
+  expect(saved.error).toBeUndefined();
+  // Sent once, not on every poll.
+  expect(cancels).toBe(1);
+});
+it("leaves the token budget to Google, whose total includes cached tokens", async () => {
+  const { provider, fetcher } = setup([
+    json({
+      status: "in_progress",
+      steps: [],
+      usage: { total_tokens: 900_000 },
+    }),
+  ]);
+  await store.save(run({ maxTokens: 100_000 }));
+  await new Engine(store, undefined, { google: provider }).process(
+    "google-run",
+  );
+  const saved = (await store.get("google-run"))!;
+  expect(saved.cancelRequested).toBeFalsy();
+  expect(saved.status).toBe("running");
+  expect(fetcher.mock.calls.some(([u]) => String(u).includes("cancel"))).toBe(
+    false,
+  );
+});

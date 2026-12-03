@@ -239,10 +239,7 @@ export class GoogleProvider implements Provider {
       )
     ) {
       if (Date.now() > deadline) {
-        await this.call(
-          "/interactions/" + encodeURIComponent(id) + ":cancel",
-          {},
-        ).catch(() => undefined);
+        await this.cancel(id).catch(() => undefined);
         throw new ProviderError("The quick search took too long.", 504);
       }
       await new Promise((r) => setTimeout(r, 1500));
@@ -364,8 +361,25 @@ export class GoogleProvider implements Provider {
       throw new Error("Google did not return the follow-up interaction ID.");
     return { id: interaction.id, octoFallback: switched };
   }
+  /**
+   * Stop a background interaction (POST /interactions/{id}/cancel). One that
+   * already finished cannot be cancelled; that is not an error for Octo, the
+   * snapshot reports how it ended.
+   */
   async cancel(id: string) {
-    await this.call("/interactions/" + encodeURIComponent(id) + ":cancel", {});
+    try {
+      await this.call(
+        "/interactions/" + encodeURIComponent(id) + "/cancel",
+        {},
+      );
+    } catch (err) {
+      if (
+        err instanceof ProviderError &&
+        [400, 404, 409, 412].includes(err.status)
+      )
+        return;
+      throw err;
+    }
   }
   private fileUrl(environment: string, path: string) {
     return (
@@ -428,8 +442,15 @@ export class GoogleProvider implements Provider {
         content: [{ type: "output_text", text: output }],
       });
     const artifacts: Artifact[] = [];
-    // Freeze output files locally: Google's environment files can change on the next turn.
-    if (interaction.status === "completed" && interaction.environment_id) {
+    // Freeze output files locally: Google's environment files can change on the
+    // next turn. A run that was stopped or ran out of budget keeps its draft
+    // files too, so its partial report can be recovered.
+    if (
+      ["completed", "cancelled", "incomplete", "budget_exceeded"].includes(
+        interaction.status,
+      ) &&
+      interaction.environment_id
+    ) {
       try {
         const listing = await this.call(
           this.fileUrl(interaction.environment_id, "workspace/outputs"),

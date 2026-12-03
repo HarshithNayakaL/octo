@@ -305,6 +305,8 @@ export interface Run {
   startedAt?: string;
   tokenUsage?: number;
   cancelRequested?: boolean;
+  /** When the provider was last asked to stop; the request is not repeated every poll. */
+  cancelSentAt?: string;
   intervalHours: number;
   remainingChecks: number;
   nextCheckAt?: string;

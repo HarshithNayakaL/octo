@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Run, ProviderId } from "../shared/types.js";
+import type { Artifact, Run, ProviderId } from "../shared/types.js";
 import type { RunStore } from "./store.js";
 import { ProviderError, type Provider } from "./provider.js";
 import {
@@ -302,7 +302,28 @@ export class Engine {
         );
         await this.store.save(run);
       }
-      if (run.cancelRequested) await provider.cancel(run.sessionId!);
+      // Ask the provider to stop once, and again only if it is still running a
+      // minute later. A refused stop request never fails the run: the
+      // snapshot below says how the turn actually ended.
+      if (
+        run.cancelRequested &&
+        (!run.cancelSentAt ||
+          Date.now() - Date.parse(run.cancelSentAt) > 60_000)
+      ) {
+        run.cancelSentAt = new Date().toISOString();
+        await this.store.save(run);
+        try {
+          await provider.cancel(run.sessionId!);
+        } catch (error) {
+          this.log(
+            run,
+            "Stop request not accepted",
+            `${error instanceof Error ? error.message : "Unknown error"}. Octo keeps checking the run and saves whatever it produced.`,
+            "warning",
+          );
+          await this.store.save(run);
+        }
+      }
       const snap = await provider.snapshot(run.sessionId!);
       run = (await this.store.get(id))!;
       run.syncError = undefined;
@@ -425,9 +446,10 @@ export class Engine {
         if (latest.status === "completed") {
           const previous = run.report;
           archiveReport(run, "");
-          run.report = finalReport(
-            snap.items.filter((item) => item.turn_id === latest.id),
-          );
+          run.report =
+            finalReport(
+              snap.items.filter((item) => item.turn_id === latest.id),
+            ) || (await this.draftReport(provider, run, snap, latest.id));
           run.sources = sourcesFromReport(run.report);
           const artifact = snap.artifacts.find(
             (a) => a.path.endsWith("/research.json") && a.turn_id === latest.id,
@@ -484,10 +506,12 @@ export class Engine {
             this.schedule(run);
           }
         } else {
-          // Keep whatever the turn produced so the research can be continued.
-          const partial = finalReport(
-            snap.items.filter((item) => item.turn_id === latest.id),
-          );
+          // Keep whatever the turn produced so the research can be continued:
+          // its last message, or the draft report it saved as it worked.
+          const partial =
+            finalReport(
+              snap.items.filter((item) => item.turn_id === latest.id),
+            ) || (await this.draftReport(provider, run, snap, latest.id));
           const reason =
             latest.status === "incomplete"
               ? "the provider's token budget or limit was reached"
@@ -529,10 +553,15 @@ export class Engine {
           run.stopReason = undefined;
         }
       } else if (!run.cancelRequested) run.status = "running";
+      // Google enforces the token budget itself (max_total_tokens, counted
+      // without cached tokens) and ends the turn as incomplete with its work
+      // kept. Its reported total includes cached tokens, so Octo checking it
+      // too would stop runs early. Time is enforced here for every provider.
       const exceeded =
         active(run) &&
         (Date.now() - Date.parse(run.startedAt!) > run.maxMinutes * 60000 ||
-          (run.tokenUsage !== undefined &&
+          (run.provider !== "google" &&
+            run.tokenUsage !== undefined &&
             run.tokenUsage - (run.budgetBaseline ?? 0) >= run.maxTokens));
       if (exceeded && !run.cancelRequested) {
         run.stopReason =
@@ -866,6 +895,24 @@ export class Engine {
       "warning",
     );
   }
+  /** The report.md the agent saved in this turn, if any: its latest draft. */
+  private async draftReport(
+    provider: Provider,
+    run: Run,
+    snap: { artifacts: Artifact[] },
+    turnId: string,
+  ) {
+    const file = snap.artifacts.find(
+      (a) => a.turn_id === turnId && a.path.endsWith("/outputs/report.md"),
+    );
+    if (!file) return "";
+    try {
+      const bytes = await provider.artifact(run.sessionId!, file.id);
+      return bytes.byteLength > 2_000_000 ? "" : bytes.toString("utf8").trim();
+    } catch {
+      return "";
+    }
+  }
   async queueMessage(run: Run, text: string) {
     run.pendingInput = { text, key: randomUUID(), kind: "followup" };
     run.status = "running";
@@ -873,6 +920,7 @@ export class Engine {
     run.nextPollAt = undefined;
     run.startedAt = new Date().toISOString();
     run.cancelRequested = false;
+    run.cancelSentAt = undefined;
     run.error = undefined;
     run.syncError = undefined;
     run.nextCheckAt = undefined;

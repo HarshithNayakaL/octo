@@ -1,13 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import {
-  ArrowRight,
-  Mic,
-  MicOff,
-  Send,
-  Sparkles,
-  Square,
-  X,
-} from "lucide-react";
+import { ArrowRight, Mic, MicOff, Send, Sparkles, Square, X } from "./icons";
 import type { Configuration, VoiceAction } from "../shared/types";
 import { screenCommands, type VoiceCommand } from "../shared/voice-commands";
 import { act } from "./voice/screen";

@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { ChevronsRight, Check } from "lucide-react";
+import { ChevronsRight, Check } from "./icons";
 
 /** Slide-to-confirm for actions with outside effects. Keyboard: arrows, Home/End, Enter. */
 export default function SlideConfirm({

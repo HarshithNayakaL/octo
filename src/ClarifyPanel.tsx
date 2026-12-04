@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Check, Lightbulb, Target, Users } from "lucide-react";
+import { ArrowRight, Check, Lightbulb, Target, Users } from "./icons";
 import type { Run } from "../shared/types";
 import { Mascot, areaProfile, director } from "./agents";
 

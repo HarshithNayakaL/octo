@@ -8,7 +8,7 @@ import {
   ExternalLink,
   RefreshCw,
   ShieldCheck,
-} from "lucide-react";
+} from "./icons";
 import type { ClaimCheck, ClaimStatus, Run } from "../shared/types";
 import { displayUrl } from "./MiddleTruncate";
 

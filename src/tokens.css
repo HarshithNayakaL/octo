@@ -1,0 +1,393 @@
+/*
+ * Semantic tokens (universal-ui-ux, tokens-and-motion.md). Components written
+ * from here on use only these names; each theme sets the values once.
+ * Dark keeps the AMOLED black page the product chose, with raised surfaces
+ * lifted so elevation still reads.
+ */
+:root {
+  --ink: oklch(0.22 0.02 264);
+  --ink-2: oklch(0.42 0.02 264); /* secondary text, at/above the #52525b floor */
+  --surface: oklch(0.995 0.002 264);
+  --surface-raised: #ffffff;
+  --surface-sunk: oklch(0.965 0.006 264);
+  --line: oklch(0.91 0.008 264);
+  --accent: #002fa7;
+  --accent-ink: #ffffff;
+  --accent-soft: oklch(0.95 0.025 264);
+  --warn: oklch(0.55 0.13 70);
+  --warn-soft: oklch(0.96 0.05 85);
+  --ok: oklch(0.52 0.13 150);
+  --shadow-rest: 0 1px 2px rgb(16 24 40 / 0.05), 0 4px 12px -6px rgb(16 24 40 / 0.1);
+  --shadow-lift: 0 2px 4px rgb(16 24 40 / 0.06), 0 12px 24px -10px rgb(16 24 40 / 0.16);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+:root[data-theme="dark"] {
+  --ink: oklch(0.96 0.006 264);
+  --ink-2: oklch(0.76 0.012 264);
+  --surface: #000000;
+  --surface-raised: oklch(0.2 0.008 264);
+  --surface-sunk: oklch(0.15 0.006 264);
+  --line: oklch(0.3 0.01 264);
+  --accent: #4d6bff;
+  --accent-ink: #ffffff;
+  --accent-soft: oklch(0.27 0.06 264);
+  --warn: oklch(0.82 0.12 85);
+  --warn-soft: oklch(0.27 0.05 75);
+  --ok: oklch(0.78 0.14 150);
+  --shadow-rest: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 16px 32px -16px rgb(0 0 0 / 0.9);
+}
+
+/* ── Home: composer ───────────────────────────────────────── */
+.composer {
+  max-width: 820px;
+  margin: 8px 0 40px;
+}
+.composer-title {
+  font-size: clamp(26px, 3.2vw, 40px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0 0 16px;
+  text-wrap: balance;
+}
+.composer-box {
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-rest);
+  transition: border-color var(--dur-fast), box-shadow var(--dur-base);
+}
+.composer-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-lift), 0 0 0 3px var(--accent-soft);
+}
+.composer-box textarea {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  resize: none;
+  padding: 18px 20px 6px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink);
+  outline: none;
+}
+.composer-box textarea::placeholder {
+  color: var(--ink-2);
+  opacity: 0.75;
+}
+.composer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 12px 16px;
+}
+.depth-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.depth-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+}
+.depth-chips button span {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+.depth-chips button:hover {
+  background: var(--surface-sunk);
+}
+.depth-chips button.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+:root[data-theme="dark"] .depth-chips button.on {
+  color: #c3d0ff;
+}
+.composer-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.composer-mic {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--accent);
+  background: var(--surface-raised);
+}
+:root[data-theme="dark"] .composer-mic {
+  color: #c3d0ff;
+}
+.composer-mic:hover {
+  background: var(--accent-soft);
+}
+.composer .primary {
+  min-height: 44px;
+  border-radius: 999px;
+  padding: 0 18px;
+}
+.composer .primary:disabled {
+  opacity: 0.45;
+}
+.composer-hint {
+  margin: 10px 4px 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* ── Home: needs you ─────────────────────────────────────── */
+.needs-you {
+  margin: 0 0 40px;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+.section-head h2 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.section-head .since {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.needs-you {
+  container-type: inline-size;
+}
+.needs-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@container (min-width: 620px) {
+  .needs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width: 980px) {
+  .needs-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.run-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-rest);
+  color: var(--ink);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-base);
+}
+.run-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lift);
+}
+.run-card:active {
+  transform: translateY(0) scale(0.995);
+}
+.run-card b {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.run-card-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.run-card.waiting {
+  border-color: color-mix(in oklch, var(--warn) 45%, var(--line));
+  background: color-mix(in oklch, var(--warn-soft) 60%, var(--surface-raised));
+}
+.run-card.waiting .run-card-state {
+  color: var(--warn);
+}
+.run-card.running .run-card-state {
+  color: var(--accent);
+}
+:root[data-theme="dark"] .run-card.running .run-card-state {
+  color: #c3d0ff;
+}
+.run-card.done .run-card-state {
+  color: var(--ok);
+}
+.run-card-time {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.run-card-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: live-pulse 1.6s ease-in-out infinite;
+}
+@keyframes live-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.run-meter {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-sunk);
+  overflow: hidden;
+}
+.run-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 1s linear;
+}
+
+/* Eyebrows are pills, not tiny grey brackets (b2b-and-dashboard §3). */
+.eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklch, var(--accent) 35%, var(--line));
+  background: var(--surface-raised);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+:root[data-theme="dark"] .eyebrow-pill {
+  color: #c3d0ff;
+}
+.eyebrow-pill > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.empty-lead {
+  margin: 0 0 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot,
+  .run-card,
+  .run-meter > span {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ── Phone: bottom bar instead of a drawer (b2b-and-dashboard, ascii §6) ── */
+.bottom-bar {
+  display: none;
+}
+@media (max-width: 760px) {
+  .bottom-bar {
+    position: fixed;
+    z-index: 40;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: end;
+    padding: 6px 8px max(8px, env(safe-area-inset-bottom));
+    background: color-mix(in oklch, var(--surface-raised) 92%, transparent);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line);
+  }
+  .bottom-bar > button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-height: 52px;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-2);
+    border-radius: var(--radius-sm);
+  }
+  .bottom-bar > button.active {
+    color: var(--accent);
+  }
+  :root[data-theme="dark"] .bottom-bar > button.active {
+    color: #c3d0ff;
+  }
+  .bottom-bar > .bottom-mic {
+    justify-self: center;
+    width: 56px;
+    height: 56px;
+    min-height: 56px;
+    margin-top: -18px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: 0 8px 20px -6px color-mix(in oklch, var(--accent) 60%, transparent);
+  }
+  /* The bar carries the mic, so the floating voice button stays out of the way. */
+  .voice-fab:not(.open) {
+    display: none !important;
+  }
+  .content,
+  main.content {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+  }
+}

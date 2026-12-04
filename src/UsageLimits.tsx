@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ExternalLink, Gauge, RefreshCw } from "lucide-react";
+import { ExternalLink, Gauge, RefreshCw } from "./icons";
 import { api } from "./api";
 
 export interface LimitsResponse {

@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { diffLines } from "diff";
-import { GitCompareArrows, History, RefreshCw } from "lucide-react";
+import { GitCompareArrows, History, RefreshCw } from "./icons";
 import type { Run, Source } from "../shared/types";
 import { displayUrl } from "./MiddleTruncate";
+import Select from "./Select";
 
 const when = (value: string) =>
   new Intl.DateTimeFormat("en-IN", {
@@ -108,17 +109,15 @@ export default function VersionsPanel({
             <label>
               <GitCompareArrows size={15} />
               Compare the current report with
-              <select
-                value={selected?.id}
-                onChange={(e) => setBase(e.target.value)}
-              >
-                {[...versions].reverse().map((v, i) => (
-                  <option key={v.id} value={v.id}>
-                    {v.label} · {when(v.at)}
-                    {i === 0 ? " (previous)" : ""}
-                  </option>
-                ))}
-              </select>
+              <Select
+                label="Compare with version"
+                value={selected?.id ?? ""}
+                onChange={setBase}
+                options={[...versions].reverse().map((v, i) => ({
+                  value: v.id,
+                  label: `${v.label} · ${when(v.at)}${i === 0 ? " (previous)" : ""}`,
+                }))}
+              />
             </label>
             <div className="change-stats">
               <span className="plus">+{added} lines</span>

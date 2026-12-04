@@ -23,7 +23,7 @@ import {
   ShieldCheck,
   Tags,
   UserCheck,
-} from "lucide-react";
+} from "./icons";
 import type { ReactNode } from "react";
 import { Mascot, areaProfile, director } from "./agents";
 import { BrandMark } from "./BrandMark";

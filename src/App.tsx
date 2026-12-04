@@ -13,6 +13,8 @@ import {
   ArrowRight,
   Plus,
   Search,
+  Mic,
+  Telescope,
   Settings2,
   PanelLeftClose,
   Globe2,
@@ -52,7 +54,7 @@ import {
   Moon,
   Sun,
   Monitor,
-} from "lucide-react";
+} from "./icons";
 import { useTheme } from "./theme";
 import ClarifyPanel from "./ClarifyPanel";
 import VoiceAssistant from "./VoiceAssistant";
@@ -116,7 +118,7 @@ import {
 } from "../shared/types";
 
 const EvidenceRadar = lazy(() => import("./EvidenceRadar"));
-type Page = "research" | "reports" | "monitors" | "connections";
+type Page = "research" | "reports" | "monitors" | "connections" | "about";
 const isActive = activeRun;
 const icons = {
   general: Compass,
@@ -688,6 +690,13 @@ export default function App() {
             <Network size={18} />
             Connections
           </button>
+          <button
+            className={page === "about" && !selected ? "active" : ""}
+            onClick={() => navigate("about")}
+          >
+            <Telescope size={18} />
+            About Octo
+          </button>
         </nav>
         <div className="nav-label recent-label">RECENT RESEARCH</div>
         <div className="recent-links">
@@ -764,7 +773,9 @@ export default function App() {
                       ? "Ongoing research"
                       : page === "connections"
                         ? "Connections"
-                        : "All research"}
+                        : page === "about"
+                          ? "About Octo"
+                          : "All research"}
               </b>
             </span>
           </div>
@@ -873,8 +884,9 @@ export default function App() {
             filter={filter}
             setQuery={setQuery}
             setFilter={setFilter}
-            onCreate={(workflow, brief = "") => {
+            onCreate={(workflow, brief = "", depth) => {
               setInitialBrief(brief);
+              setInitialDepth(depth);
               setNewWorkflow(workflow);
             }}
             onOpen={(id) => void open(id)}
@@ -925,6 +937,42 @@ export default function App() {
           }}
         />
       )}
+      <nav className="bottom-bar" aria-label="Main navigation (phone)">
+        {(
+          [
+            ["research", "Home", Search],
+            ["reports", "Reports", BookOpen],
+          ] as const
+        ).map(([key, label, Icon]) => (
+          <button
+            key={key}
+            className={page === key && !selected ? "active" : ""}
+            aria-current={page === key && !selected ? "page" : undefined}
+            onClick={() => navigate(key)}
+          >
+            <Icon size={22} />
+            {label}
+          </button>
+        ))}
+        <button
+          className="bottom-mic"
+          aria-label="Talk to Octo"
+          onClick={() => window.dispatchEvent(new Event("octo:voice-open"))}
+        >
+          <Mic size={24} />
+        </button>
+        <button
+          className={page === "monitors" && !selected ? "active" : ""}
+          onClick={() => navigate("monitors")}
+        >
+          <Radio size={22} />
+          Ongoing
+        </button>
+        <button onClick={() => setSidebar(true)}>
+          <MoreHorizontal size={22} />
+          More
+        </button>
+      </nav>
       <VoiceAssistant
         config={config}
         context={{
@@ -1831,21 +1879,25 @@ function NewResearch({
             <div className="policy-grid">
               <label className="field">
                 Prefer
-                <select
-                  aria-label="Prefer sources"
+                <Select
+                  label="Prefer sources"
                   value={prefer}
-                  onChange={(e) => setPrefer(e.target.value as typeof prefer)}
-                >
-                  <option value="balanced">
-                    Balanced: best available sources
-                  </option>
-                  <option value="primary">
-                    Primary: regulators, filings, official data
-                  </option>
-                  <option value="academic">
-                    Research: papers and statistics
-                  </option>
-                </select>
+                  onChange={(value) => setPrefer(value as typeof prefer)}
+                  options={[
+                    {
+                      value: "balanced",
+                      label: "Balanced: best available sources",
+                    },
+                    {
+                      value: "primary",
+                      label: "Primary: regulators, filings, official data",
+                    },
+                    {
+                      value: "academic",
+                      label: "Research: papers and statistics",
+                    },
+                  ]}
+                />
               </label>
               <label className="field">
                 Trust first

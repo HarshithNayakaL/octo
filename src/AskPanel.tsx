@@ -4,7 +4,7 @@ import {
   LoaderCircle,
   MessageCircleQuestion,
   Telescope,
-} from "lucide-react";
+} from "./icons";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { QuestionAnswer, Run } from "../shared/types";

@@ -19,7 +19,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   X,
-} from "lucide-react";
+} from "./icons";
 import { Arc } from "loading-dev";
 import Select from "./Select";
 import {

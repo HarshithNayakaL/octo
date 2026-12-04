@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Download, FileText } from "lucide-react";
+import { ChevronDown, Download, FileText } from "./icons";
 import type { Run } from "../shared/types";
 import {
   formatLabels,

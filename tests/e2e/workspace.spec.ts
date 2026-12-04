@@ -1,12 +1,20 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+/** Home's composer opens the full research form with the question filled in. */
+async function openForm(page: Page, workflow?: string) {
+  await expect(
+    page.getByRole("heading", { name: "What do you want to find out?" }),
+  ).toBeVisible();
+  await page
+    .getByLabel("Research question")
+    .fill("How are EV charging operators priced in India today?");
+  await page.getByRole("button", { name: "Research", exact: true }).click();
+  if (workflow) await page.getByRole("button", { name: workflow }).click();
+}
 test("market research, notes, sources, and download work end to end in demo mode", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(
-    page.getByRole("heading", { name: "Research you can check" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Market intelligence" }).click();
+  await openForm(page, "Market intelligence");
   await page.getByRole("button", { name: "Use an example" }).click();
   const title = "E2E Market " + Date.now();
   await page.getByLabel("Research title").fill(title);
@@ -14,11 +22,12 @@ test("market research, notes, sources, and download work end to end in demo mode
   await page
     .getByRole("option", { name: "Demo · no API usage", exact: true })
     .click();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  // The depth chosen on Home carries into the form.
   await expect(
-    page.getByText("Choose a depth to continue", { exact: false }),
-  ).toBeVisible();
-  await page.getByRole("radio", { name: /Quick scan/ }).click();
+    page
+      .getByRole("dialog", { name: "Configure your research" })
+      .getByRole("radio", { name: /Quick scan/ }),
+  ).toHaveAttribute("aria-checked", "true");
   await expect(page.getByLabel("Time limit (minutes)")).toHaveValue("5");
   await expect(page.getByLabel("Token limit (thousands)")).toHaveValue("400");
   // Custom limits: any whole number of minutes and tokens.
@@ -63,10 +72,13 @@ test("sales workflow produces clearly labelled sample records and blocks CRM exp
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Sales research" }).click();
+  await openForm(page, "Sales research");
   await page.getByRole("button", { name: "Use an example" }).click();
   await page.getByLabel("Research title").fill("E2E Sales " + Date.now());
-  await page.getByRole("radio", { name: /Standard/ }).click();
+  await page
+    .getByRole("dialog", { name: "Configure your research" })
+    .getByRole("radio", { name: /Standard/ })
+    .click();
   await page.getByRole("combobox", { name: "Run mode", exact: true }).click();
   await page
     .getByRole("option", { name: "Demo · no API usage", exact: true })
@@ -95,10 +107,7 @@ test("evidence check, grounded questions and versions work in demo mode", async 
   page,
 }) => {
   await page.goto("/");
-  await expect(
-    page.getByRole("heading", { name: "How a report gets made" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Open research" }).first().click();
+  await openForm(page);
   const title = "E2E Evidence " + Date.now();
   await page.getByLabel("Research title").fill(title);
   await page
@@ -110,7 +119,10 @@ test("evidence check, grounded questions and versions work in demo mode", async 
   await page
     .getByRole("option", { name: "Demo · no API usage", exact: true })
     .click();
-  await page.getByRole("radio", { name: /Deep dive/ }).click();
+  await page
+    .getByRole("dialog", { name: "Configure your research" })
+    .getByRole("radio", { name: /Deep dive/ })
+    .click();
   await page.getByText("Ask me questions before researching").click();
   await page.getByRole("button", { name: "Start demo", exact: true }).click();
   await expect(

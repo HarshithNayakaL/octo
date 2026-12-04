@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ExternalLink, MessagesSquare, RefreshCw } from "lucide-react";
+import { ExternalLink, MessagesSquare, RefreshCw } from "./icons";
 import type { CommunityItem, CommunityTheme, Run } from "../shared/types";
 
 const kindLabels: Record<CommunityTheme["kind"], string> = {

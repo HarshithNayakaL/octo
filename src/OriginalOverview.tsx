@@ -11,10 +11,12 @@ import {
   Search,
   ShieldCheck,
   SlidersHorizontal,
-} from "lucide-react";
+} from "./icons";
 import { Arc, Orbit } from "loading-dev";
 import { DifferenceSection, ProcessMap, SpecimenHero } from "./Showcase";
 import Select from "./Select";
+import { Composer, NeedsYou } from "./Home";
+import type { Depth } from "../shared/depth";
 import { deletable, isActive, statusLabel } from "./status";
 import {
   workflowLabels,
@@ -24,7 +26,7 @@ import {
 } from "../shared/types";
 
 interface Props {
-  page: "research" | "reports" | "monitors";
+  page: "research" | "reports" | "monitors" | "about";
   runs: Run[];
   listed: Run[];
   config?: Configuration;
@@ -33,7 +35,7 @@ interface Props {
   filter: string;
   setQuery: (value: string) => void;
   setFilter: (value: string) => void;
-  onCreate: (workflow: Workflow, brief?: string) => void;
+  onCreate: (workflow: Workflow, brief?: string, depth?: Depth) => void;
   onOpen: (id: string) => void;
   onDelete: (run: Run) => void;
   onSettings: () => void;
@@ -62,6 +64,7 @@ const date = (value: string) =>
 
 export default function OriginalOverview({
   page,
+  config,
   runs,
   listed,
   loading,
@@ -76,7 +79,18 @@ export default function OriginalOverview({
 }: Props) {
   return (
     <main className="content dashboard">
-      {page !== "research" && (
+      {page === "research" && (
+        <>
+          <Composer
+            config={config}
+            onCompose={(brief, depth, workflow) =>
+              onCreate(workflow, brief, depth)
+            }
+          />
+          <NeedsYou runs={runs} onOpen={onOpen} />
+        </>
+      )}
+      {(page === "reports" || page === "monitors") && (
         <div className="page-heading">
           <div>
             <h1>{page === "reports" ? "Reports" : "Ongoing research"}</h1>
@@ -97,8 +111,15 @@ export default function OriginalOverview({
           </button>
         </div>
       )}
-      {page === "research" && (
+      {(page === "about" ||
+        (page === "research" && !loading && !runs.length)) && (
         <>
+          {page === "research" && (
+            <p className="eyebrow-pill empty-lead">
+              <span aria-hidden="true" />
+              Your first report will appear here. This is what one looks like.
+            </p>
+          )}
           <SpecimenHero onStart={() => onCreate("general")} />
           <DifferenceSection />
           <ProcessMap />
@@ -146,177 +167,179 @@ export default function OriginalOverview({
           <ResearchPulse runs={runs} />
         </>
       )}
-      <section className="research-list">
-        <div className="section-top">
-          <div className="research-list-heading">
-            <h2>
-              {page === "reports"
-                ? "Report library"
-                : page === "monitors"
-                  ? "Research schedules"
-                  : "Your research"}
-            </h2>
-            <span className="count-label">{listed.length}</span>
-          </div>
-          <div className="list-tools">
-            <label className="search-field">
-              <Search size={15} />
-              <input
-                id="research-search"
-                aria-label="Search research"
-                placeholder="Search research…"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-              <kbd>Ctrl K</kbd>
-            </label>
-            <div className="filter-field">
-              <SlidersHorizontal size={15} />
-              <Select
-                compact
-                label="Filter by workflow"
-                value={filter}
-                onChange={setFilter}
-                options={[
-                  { value: "all", label: "All workflows" },
-                  { value: "general", label: "Open" },
-                  { value: "market", label: "Market" },
-                  { value: "sales", label: "Sales" },
-                  { value: "monitor", label: "Ongoing" },
-                ]}
-              />
+      {page !== "about" && (
+        <section className="research-list">
+          <div className="section-top">
+            <div className="research-list-heading">
+              <h2>
+                {page === "reports"
+                  ? "Report library"
+                  : page === "monitors"
+                    ? "Research schedules"
+                    : "Your research"}
+              </h2>
+              <span className="count-label">{listed.length}</span>
+            </div>
+            <div className="list-tools">
+              <label className="search-field">
+                <Search size={15} />
+                <input
+                  id="research-search"
+                  aria-label="Search research"
+                  placeholder="Search research…"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+                <kbd>Ctrl K</kbd>
+              </label>
+              <div className="filter-field">
+                <SlidersHorizontal size={15} />
+                <Select
+                  compact
+                  label="Filter by workflow"
+                  value={filter}
+                  onChange={setFilter}
+                  options={[
+                    { value: "all", label: "All workflows" },
+                    { value: "general", label: "Open" },
+                    { value: "market", label: "Market" },
+                    { value: "sales", label: "Sales" },
+                    { value: "monitor", label: "Ongoing" },
+                  ]}
+                />
+              </div>
             </div>
           </div>
-        </div>
-        <div className="table-wrap">
-          <table className="runs-table">
-            <thead>
-              <tr>
-                <th>RESEARCH</th>
-                <th>WORKFLOW</th>
-                <th>STATUS</th>
-                <th>LAST UPDATED</th>
-                <th aria-label="Open" />
-              </tr>
-            </thead>
-            <tbody>
-              {listed.map((run) => {
-                const Icon = icons[run.workflow];
-                const live = active(run) && !run.cancelRequested;
-                return (
-                  <tr key={run.id} onClick={() => onOpen(run.id)}>
-                    <td>
-                      <div className="research-cell">
-                        <span className="file-icon">
-                          <FileText size={18} />
-                        </span>
-                        <div>
-                          <button
-                            className="row-title"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onOpen(run.id);
-                            }}
-                          >
-                            {run.title}
-                          </button>
-                          <span>
-                            {run.mode === "demo"
-                              ? "Demo · illustrative output"
-                              : (run.model ?? "Live research")}
-                            {run.nextCheckAt
-                              ? ` · Next check ${date(run.nextCheckAt)}`
-                              : ""}
-                            {run.evidence?.status === "done" &&
-                              run.evidence.score !== undefined && (
-                                <b
-                                  className="row-score"
-                                  title="Share of checked claims backed by their cited page"
-                                >
-                                  <ShieldCheck size={11} />
-                                  {run.evidence.score}
-                                </b>
-                              )}
+          <div className="table-wrap">
+            <table className="runs-table">
+              <thead>
+                <tr>
+                  <th>RESEARCH</th>
+                  <th>WORKFLOW</th>
+                  <th>STATUS</th>
+                  <th>LAST UPDATED</th>
+                  <th aria-label="Open" />
+                </tr>
+              </thead>
+              <tbody>
+                {listed.map((run) => {
+                  const Icon = icons[run.workflow];
+                  const live = active(run) && !run.cancelRequested;
+                  return (
+                    <tr key={run.id} onClick={() => onOpen(run.id)}>
+                      <td>
+                        <div className="research-cell">
+                          <span className="file-icon">
+                            <FileText size={18} />
                           </span>
+                          <div>
+                            <button
+                              className="row-title"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onOpen(run.id);
+                              }}
+                            >
+                              {run.title}
+                            </button>
+                            <span>
+                              {run.mode === "demo"
+                                ? "Demo · illustrative output"
+                                : (run.model ?? "Live research")}
+                              {run.nextCheckAt
+                                ? ` · Next check ${date(run.nextCheckAt)}`
+                                : ""}
+                              {run.evidence?.status === "done" &&
+                                run.evidence.score !== undefined && (
+                                  <b
+                                    className="row-score"
+                                    title="Share of checked claims backed by their cited page"
+                                  >
+                                    <ShieldCheck size={11} />
+                                    {run.evidence.score}
+                                  </b>
+                                )}
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                    <td>
-                      <span className="workflow-label">
-                        <Icon size={14} />
-                        {workflowLabels[run.workflow]}
-                      </span>
-                    </td>
-                    <td>
-                      <span className={`status ${run.status}`}>
-                        {live ? (
-                          <Orbit size={11} color="currentColor" />
-                        ) : (
-                          <span />
-                        )}
-                        {statusLabel(run)}
-                      </span>
-                    </td>
-                    <td className="date-cell">{date(run.updatedAt)}</td>
-                    <td className="row-actions">
-                      <div className="row-actions-inner">
-                        {deletable(run) && (
-                          <button
-                            className="icon-button row-delete"
-                            aria-label={`Delete ${run.title}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onDelete(run);
-                            }}
-                          >
-                            <Trash2 size={15} />
-                          </button>
-                        )}
-                        <ArrowUpRight
-                          size={17}
-                          className="row-open"
-                          aria-hidden="true"
-                        />
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        {loading ? (
-          <div className="empty compact">
-            <Arc size={20} />
-            Loading your workspace…
+                      </td>
+                      <td>
+                        <span className="workflow-label">
+                          <Icon size={14} />
+                          {workflowLabels[run.workflow]}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={`status ${run.status}`}>
+                          {live ? (
+                            <Orbit size={11} color="currentColor" />
+                          ) : (
+                            <span />
+                          )}
+                          {statusLabel(run)}
+                        </span>
+                      </td>
+                      <td className="date-cell">{date(run.updatedAt)}</td>
+                      <td className="row-actions">
+                        <div className="row-actions-inner">
+                          {deletable(run) && (
+                            <button
+                              className="icon-button row-delete"
+                              aria-label={`Delete ${run.title}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onDelete(run);
+                              }}
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          )}
+                          <ArrowUpRight
+                            size={17}
+                            className="row-open"
+                            aria-hidden="true"
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-        ) : !listed.length ? (
-          <div className="empty compact">
-            <FolderOpen size={30} />
-            <h3>
-              {query
-                ? "No matching research"
-                : "A place for your next question"}
-            </h3>
-            <p>
-              {query
-                ? "Try another search or workflow filter."
-                : "Start a research run to collect sources and build a report."}
-            </p>
-            {!query && (
-              <button
-                className="secondary"
-                onClick={() =>
-                  onCreate(page === "monitors" ? "monitor" : "market")
-                }
-              >
-                Create research
-                <Plus size={15} />
-              </button>
-            )}
-          </div>
-        ) : null}
-      </section>
+          {loading ? (
+            <div className="empty compact">
+              <Arc size={20} />
+              Loading your workspace…
+            </div>
+          ) : !listed.length ? (
+            <div className="empty compact">
+              <FolderOpen size={30} />
+              <h3>
+                {query
+                  ? "No matching research"
+                  : "A place for your next question"}
+              </h3>
+              <p>
+                {query
+                  ? "Try another search or workflow filter."
+                  : "Start a research run to collect sources and build a report."}
+              </p>
+              {!query && (
+                <button
+                  className="secondary"
+                  onClick={() =>
+                    onCreate(page === "monitors" ? "monitor" : "market")
+                  }
+                >
+                  Create research
+                  <Plus size={15} />
+                </button>
+              )}
+            </div>
+          ) : null}
+        </section>
+      )}
       <footer className="dashboard-footer">
         <div>
           <ShieldCheck size={15} />

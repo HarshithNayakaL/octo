@@ -9,7 +9,7 @@ import {
   Search,
   Settings2,
   X,
-} from "lucide-react";
+} from "./icons";
 import type { Run, Workflow } from "../shared/types";
 
 export default function SearchDialog({

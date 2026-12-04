@@ -1390,7 +1390,7 @@
   color: #9ea0a9;
 }
 :root[data-theme="dark"] .ledger-score small {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .ledger-score.good {
   color: #80e5ad;
@@ -1556,7 +1556,7 @@
 :root[data-theme="dark"] .report-table th,
 :root[data-theme="dark"] .research-table th,
 :root[data-theme="dark"] table th {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .workspace-switch span,
 :root[data-theme="dark"] .workspace-avatar,
@@ -1595,7 +1595,7 @@
 :root[data-theme="dark"] .usage-limits p.muted,
 :root[data-theme="dark"] .team-preview p,
 :root[data-theme="dark"] .team-roster-planned span {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .section-top > span,
 :root[data-theme="dark"] .workflow-card p,
@@ -1604,7 +1604,7 @@
 :root[data-theme="dark"] .muted,
 :root[data-theme="dark"] .markdown blockquote,
 :root[data-theme="dark"] .markdown blockquote p {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .report-tabs > button {
   color: #9d9ea8;
@@ -1619,10 +1619,10 @@
   color: #f4c071;
 }
 :root[data-theme="dark"] .brand > div > span {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .runs-table th {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .field .field-hint,
 :root[data-theme="dark"] .session-info > small,
@@ -1639,14 +1639,14 @@
 :root[data-theme="dark"] .activity-item time,
 :root[data-theme="dark"] .lead-card dt,
 :root[data-theme="dark"] .openai-gate p {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .activity-item b,
 :root[data-theme="dark"] .director-card b {
   color: #a1aac4;
 }
 :root[data-theme="dark"] .report-toolbar > span {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .workflow-tabs button {
   color: #acaeb6;
@@ -1659,10 +1659,10 @@
 }
 :root[data-theme="dark"] .research-cell > div > span,
 :root[data-theme="dark"] .source-policy summary > span {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .file-attach > span {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 @media (max-width: 1024px) {
   :root[data-theme="dark"] .sidebar-scrim {
@@ -1710,7 +1710,7 @@
   }
 }
 :root[data-theme="dark"] .claim-notes-head {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .claim-notes-head b {
   color: #ea7f7b;
@@ -1723,10 +1723,10 @@
   background: #0b1327;
 }
 :root[data-theme="dark"] .note-number {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .note-source {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .note-row.supported {
   color: #80e5ad;
@@ -1792,7 +1792,7 @@
     0 18px 40px -22px rgba(0, 0, 0, 0.7);
 }
 :root[data-theme="dark"] .specimen-page .specimen-kicker {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .specimen-page p {
   color: #d1d2d6;
@@ -1816,7 +1816,7 @@
   color: #ea7f7b;
 }
 :root[data-theme="dark"] .specimen-ledger small {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .specimen-claim.supported {
   background: rgba(30, 146, 82, 0.09);
@@ -1841,13 +1841,13 @@
   background: rgba(16, 16, 18, 0.85);
 }
 :root[data-theme="dark"] .specimen figcaption {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .map-head > p:not(.fig-label):not(.map-legend) {
   color: #bdbec4;
 }
 :root[data-theme="dark"] .map-legend {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .legend-you::before {
   background: #101012;
@@ -1865,7 +1865,7 @@
   background: #0c1328;
 }
 :root[data-theme="dark"] .station-who {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .station p {
   color: #bdbec4;
@@ -1875,10 +1875,10 @@
   color: #bdbec4;
 }
 :root[data-theme="dark"] .agent-list .planned-note {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .journeys-legend {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .who-you::before {
   background: #281e0c;
@@ -1946,7 +1946,7 @@
   color: #bdbec4;
 }
 :root[data-theme="dark"] .journeys figcaption {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .extras li {
   border: 1px solid #2a354e;
@@ -1957,7 +1957,7 @@
 }
 :root[data-theme="dark"] .extras .extra-elsewhere {
   border-top: 1px dashed #2a354e;
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 @media (max-width: 720px) {
   :root[data-theme="dark"] .step + .step::before {
@@ -1978,10 +1978,10 @@
   color: #9ea6c7;
 }
 :root[data-theme="dark"] .depth-options button span {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .depth-options button small {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .depth-options button.selected {
   background: #0b1224;
@@ -1992,7 +1992,7 @@
   color: #7196f4;
 }
 :root[data-theme="dark"] .depth-choice > .field-hint {
-  color: #a2a4ad;
+  color: #afb0b8;
 }
 :root[data-theme="dark"] .depth-choice.missing .depth-options button {
   border-color: #d24747;
@@ -2032,6 +2032,15 @@
     #e9eaec calc(100% - 48px),
     transparent
   );
+}
+:root[data-theme="dark"] .voice-touch {
+  box-shadow:
+    0 0 0 2px rgba(0, 0, 0, 0.7),
+    0 0 0 6px rgba(0, 0, 0, 0.432);
+}
+:root[data-theme="dark"] .limit-warning {
+  background: #261e0b;
+  color: #f4c171;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;

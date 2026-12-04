@@ -148,7 +148,7 @@
   margin-left: 2px;
   font-size: 12px;
   font-weight: 500;
-  color: #596070;
+  color: #4d5363;
 }
 .ledger-score.good {
   color: #17703f;
@@ -488,7 +488,7 @@
  * Legibility floor. The original labels ran 8.5–11px in light grey and failed
  * contrast (measured: 117 failing text styles in light, 23 in dark).
  * Rule: nothing under 12px, uppercase labels 11px with tracking, and secondary
- * text in #596070 (6.2:1 on white). Literal colours so build-dark-theme maps them.
+ * text in #4d5363 (6.2:1 on white). Literal colours so build-dark-theme maps them.
  */
 .brand span,
 .nav-label,
@@ -499,7 +499,7 @@
 table th {
   font-size: 11px;
   letter-spacing: 0.06em;
-  color: #596070;
+  color: #4d5363;
 }
 .brand span {
   font-size: 10px;
@@ -542,7 +542,7 @@ table th {
 .team-preview p,
 .team-roster-planned span {
   font-size: 12px;
-  color: #596070;
+  color: #4d5363;
 }
 .workspace-switch span,
 .workspace-avatar,
@@ -590,7 +590,7 @@ table th {
 .muted,
 .markdown blockquote,
 .markdown blockquote p {
-  color: #596070;
+  color: #4d5363;
 }
 .report-tabs > button {
   color: #5f6676;
@@ -610,12 +610,12 @@ table th {
 /* Same floor, matched to the specificity of the original rules it replaces. */
 .brand > div > span {
   font-size: 10px;
-  color: #596070;
+  color: #4d5363;
 }
 .runs-table th {
   font-size: 11px;
   letter-spacing: 0.06em;
-  color: #596070;
+  color: #4d5363;
 }
 .field .field-hint,
 .session-info > small,
@@ -633,7 +633,7 @@ table th {
 .lead-card dt,
 .openai-gate p {
   font-size: 12px;
-  color: #596070;
+  color: #4d5363;
 }
 .field .field-hint,
 .session-info > small,
@@ -652,7 +652,7 @@ table th {
 .report-toolbar > span {
   font-size: 11px;
   letter-spacing: 0.06em;
-  color: #596070;
+  color: #4d5363;
 }
 .workflow-tabs button {
   font-size: 12px;
@@ -676,7 +676,7 @@ table th {
 .research-cell > div > span,
 .source-policy summary > span {
   font-size: 12px;
-  color: #596070;
+  color: #4d5363;
 }
 
 /* Phones: inputs at 16px so iOS does not zoom on focus. */
@@ -719,7 +719,7 @@ table th {
 }
 .file-attach > span {
   font-size: 12px;
-  color: #596070;
+  color: #4d5363;
 }
 
 /* Desktop: the top-bar toggle hides the sidebar entirely. */
@@ -955,7 +955,7 @@ table th {
   margin: 0;
   font-size: 12px;
   line-height: 1.5;
-  color: #596070;
+  color: #4d5363;
 }
 .claim-notes-head b {
   color: #a8201a;
@@ -1011,13 +1011,13 @@ table th {
   min-width: 14px;
   font-family: var(--mono);
   font-size: 11px;
-  color: #596070;
+  color: #4d5363;
 }
 .note-source {
   padding-left: 19px;
   font-family: var(--mono);
   font-size: 11px;
-  color: #596070;
+  color: #4d5363;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1192,7 +1192,7 @@ table th {
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.04em;
-  color: #596070;
+  color: #4d5363;
 }
 .specimen-page h2 {
   margin: 0 0 12px;
@@ -1248,7 +1248,7 @@ table th {
 .specimen-ledger small {
   font-family: var(--mono);
   font-size: 11px;
-  color: #596070;
+  color: #4d5363;
 }
 /* Static twins of the ::highlight styles used in real reports. */
 .specimen-claim {
@@ -1300,7 +1300,7 @@ table th {
   max-width: 52ch;
   font-size: 12.5px;
   line-height: 1.5;
-  color: #596070;
+  color: #4d5363;
 }
 
 /* Fig. 1: the process as one track of numbered stations. */
@@ -1331,7 +1331,7 @@ table th {
   font-size: 11px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #596070;
+  color: #4d5363;
 }
 .map-legend span::before {
   content: "";
@@ -1408,7 +1408,7 @@ table th {
   font-size: 11px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #596070;
+  color: #4d5363;
 }
 .station h3 {
   margin: 0;
@@ -1500,7 +1500,7 @@ table th {
 }
 .agent-list .planned-note {
   font-size: 12px;
-  color: #596070;
+  color: #4d5363;
 }
 
 .sr-only {
@@ -1530,7 +1530,7 @@ table th {
   font-size: 11px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #596070;
+  color: #4d5363;
 }
 .journeys-legend span::before {
   content: "";
@@ -1682,7 +1682,7 @@ table th {
   margin-top: 4px;
   font-size: 13px;
   line-height: 1.55;
-  color: #596070;
+  color: #4d5363;
 }
 
 .extras {
@@ -1735,7 +1735,7 @@ table th {
   padding-top: 8px;
   border-top: 1px dashed #e3e7f0;
   font-size: 12.5px;
-  color: #596070;
+  color: #4d5363;
 }
 .extra-elsewhere span {
   margin-right: 6px;
@@ -1910,11 +1910,11 @@ table th {
 .depth-options button span {
   font-size: 12px;
   line-height: 1.45;
-  color: #596070;
+  color: #4d5363;
 }
 .depth-options button small {
   font-size: 12px;
-  color: #596070;
+  color: #4d5363;
   font-variant-numeric: tabular-nums;
   margin-top: 2px;
 }
@@ -1930,7 +1930,7 @@ table th {
   display: block;
   margin-top: 8px;
   font-size: 12px;
-  color: #596070;
+  color: #4d5363;
 }
 .depth-choice.missing .depth-options button {
   border-color: #d14343;

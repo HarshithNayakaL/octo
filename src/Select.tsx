@@ -1,5 +1,5 @@
 import * as Primitive from "@radix-ui/react-select";
-import { Check, ChevronDown, ChevronUp } from "lucide-react";
+import { Check, ChevronDown, ChevronUp } from "./icons";
 
 interface Option {
   value: string;
